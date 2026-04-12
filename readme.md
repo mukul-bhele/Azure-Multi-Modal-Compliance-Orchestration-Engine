@@ -4,6 +4,12 @@
 
 ---
 
+## Architecture Diagram
+
+![Azure Multi-modal Compliance Ingestion Engine using LangGraph](assets/Project2_Langgraph_Architecture.png)
+
+---
+
 ## Overview
 
 This system ingests a YouTube video, extracts its speech transcript and on-screen text (OCR), retrieves relevant compliance rules from a knowledge base, and uses an LLM to reason over the content and produce a structured compliance report.
