@@ -9,7 +9,7 @@ class ComplianceIssue(TypedDict):
     severity: str           # "CRITICAL" | "WARNING"
     timestamp: Optional[str]# Timestamp of occurrence (if applicable)
 
-# 2. Define the Global Graph State
+# 2. Define the Global Graph State    
 class VideoAuditState(TypedDict):
     """
     Defines the data schema for the LangGraph execution context.

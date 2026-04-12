@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cmd.exe /c \"cd /d B:\\\\Azure-Multi-Modal-Compliance-Orchestration-Engine && venv\\\\Scripts\\\\python.exe backend\\\\src\\\\api\\\\server.py\")",
+      "Bash(powershell.exe -Command \"Set-Location ''B:\\\\Azure-Multi-Modal-Compliance-Orchestration-Engine''; & ''.\\\\venv\\\\Scripts\\\\python.exe'' ''.\\\\backend\\\\src\\\\api\\\\server.py''\")",
+      "Bash(powershell.exe -Command \"Select-String -Path ''B:\\\\Azure-Multi-Modal-Compliance-Orchestration-Engine\\\\backend\\\\src\\\\api\\\\server.py'' -Pattern ''uvicorn|__main__|if __name__'' | Select-Object -First 10\")"
+    ]
+  }
+}

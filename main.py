@@ -14,7 +14,6 @@ import json      # Handles JSON data formatting (converts Python dicts to readab
 import logging   # Records what happens during execution (like a flight recorder)
 from pprint import pprint  # Pretty-prints data structures (unused here, but available)
 
-
 # Load environment variables from .env file
 # This reads API keys, database credentials, etc. without hardcoding them
 from dotenv import load_dotenv
@@ -22,7 +21,6 @@ load_dotenv(override=True)  # override=True means .env values take priority over
 
 # Import the main workflow graph (the "brain" of your compliance system)
 from backend.src.graph.workflow import app
-
 # Configure logging - sets up the "flight recorder" for your application
 logging.basicConfig(
     level=logging.INFO,        # INFO = show important events (DEBUG would show everything)
@@ -31,7 +29,6 @@ logging.basicConfig(
     # Example: "2024-01-15 10:30:45 - brand-guardian - INFO - Starting audit"
 )
 logger = logging.getLogger("brand-guardian-runner")  # Creates a named logger for this module
-
 
 def run_cli_simulation():
     """
@@ -49,15 +46,15 @@ def run_cli_simulation():
     # Example: "ce6c43bb-c71a-4f16-a377-8b493502fee2"
     session_id = str(uuid.uuid4())  # uuid4() generates random UUID
     logger.info(f"Starting Audit Session: {session_id}")  # Log to console/file
-
+ 
     # ========== STEP 2: DEFINE INITIAL STATE ==========
     # This dictionary contains all the input data for the workflow
     # Think of it as the "intake form" for the compliance audit
     initial_inputs = {
         # The YouTube video to audit
-        "video_url": "https://youtu.be/dT7S75eYhcQ",
+        "video_url": "https://www.youtube.com/watch?v=jgyJSoLBCQI",
         
-        # Shortened video ID for easier tracking (first 8 chars of session ID)
+
         # Example: "vid_ce6c43bb"
         "video_id": f"vid_{session_id[:8]}",
         
@@ -69,13 +66,12 @@ def run_cli_simulation():
         # Example: ["Download failed", "Transcript unavailable"]
         "errors": []
     }
-
+    
     # ========== DISPLAY SECTION: INPUT SUMMARY ==========
-    print("\n--- 1.nput Payload: INITIALIZING WORKFLOW ---")
+    print("\n--- Input Payload: INITIALIZING WORKFLOW ---")
     # json.dumps() converts Python dict to formatted JSON string
     # indent=2 makes it readable with 2-space indentation
     print(f"I {json.dumps(initial_inputs, indent=2)}")
-
     # ========== STEP 3: EXECUTE GRAPH ==========
     # This is where the magic happens - runs the entire workflow
     try:
@@ -83,7 +79,6 @@ def run_cli_simulation():
         # It passes through: START → Indexer → Auditor → END
         # Returns the final state with all results
         final_state = app.invoke(initial_inputs)
-        
         # ========== DISPLAY SECTION: EXECUTION COMPLETE ==========
         print("\n--- 2. WORKFLOW EXECUTION COMPLETE ---")
         
@@ -91,7 +86,6 @@ def run_cli_simulation():
         # Display a formatted compliance report
         
         print("\n=== COMPLIANCE AUDIT REPORT ===")
-        
         # .get() safely retrieves values (returns None if key doesn't exist)
         # Displays the video ID that was audited
         print(f"Video ID:    {final_state.get('video_id')}")
@@ -121,7 +115,6 @@ def run_cli_simulation():
         # Displays the AI-generated natural language summary
         # Example: "Video contains 2 critical violations..."
         print(final_state.get('final_report'))
-
     except Exception as e:
         # ========== ERROR HANDLING ==========
         # If anything breaks, log the error
@@ -138,18 +131,9 @@ def run_cli_simulation():
 if __name__ == "__main__":
     run_cli_simulation()  # Start the compliance audit simulation
 
-
-
 '''
-You have moved from "Coding" to "Product."
-
 Ingestion:  (YouTube -> Azure)
-
 Indexing:  (Speech-to-Text + OCR)
-
 Retrieval:  (Found the rules about "Claims")
-
 Reasoning:  (Applied rules to the specific claims in the video)
-
-You are done. Your pipeline is fully operational.
 '''

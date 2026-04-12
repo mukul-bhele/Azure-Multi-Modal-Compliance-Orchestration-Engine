@@ -2,9 +2,7 @@ import os
 import glob
 import logging
 from dotenv import load_dotenv
-
 load_dotenv(override=True)
-
 # Document Loaders and Splitters
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -19,7 +17,7 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger("indexer")
-
+    
 def index_docs():
     """
     Reads PDFs from backend/data, chunks them, and uploads vectors to Azure AI Search.
@@ -48,7 +46,6 @@ def index_docs():
         "AZURE_SEARCH_API_KEY",
         "AZURE_SEARCH_INDEX_NAME"
     ]
-    
     missing_vars = [var for var in required_vars if not os.getenv(var)]
     if missing_vars:
         logger.error(f"Missing required environment variables: {missing_vars}")
@@ -58,6 +55,7 @@ def index_docs():
     # 5. Initialize Embedding Model (The "Translator")
     # This turns text into numbers (vectors).
     # MUST match the model you deployed in Azure AI Foundry ("text-embedding-3-small")
+
     try:
         logger.info("Initializing Azure OpenAI Embeddings...")
         embeddings = AzureOpenAIEmbeddings(
@@ -97,7 +95,6 @@ def index_docs():
     logger.info(f"Found {len(pdf_files)} PDFs to process: {[os.path.basename(f) for f in pdf_files]}")
     
     all_splits = []
-    
     # 8. Process Each PDF
     for pdf_path in pdf_files:
         try:
@@ -120,7 +117,6 @@ def index_docs():
             
             all_splits.extend(splits)
             logger.info(f" -> Split into {len(splits)} chunks.")
-            
         except Exception as e:
             logger.error(f"Failed to process {pdf_path}: {e}")
     
@@ -139,6 +135,7 @@ def index_docs():
             logger.error("Please check your Azure Search configuration and try again.")
     else:
         logger.warning("No documents were processed.")
+
 
 if __name__ == "__main__":
     index_docs()

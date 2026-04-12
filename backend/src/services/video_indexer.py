@@ -4,8 +4,10 @@ import logging
 import requests
 import yt_dlp  
 from azure.identity import DefaultAzureCredential
-
+from dotenv import load_dotenv
+load_dotenv()
 logger = logging.getLogger("video-indexer")
+
 
 class VideoIndexerService:
     def __init__(self):
@@ -13,7 +15,7 @@ class VideoIndexerService:
         self.location = os.getenv("AZURE_VI_LOCATION")
         self.subscription_id = os.getenv("AZURE_SUBSCRIPTION_ID")
         self.resource_group = os.getenv("AZURE_RESOURCE_GROUP")
-        self.vi_name = os.getenv("AZURE_VI_NAME", "project-brand-guardian-001")
+        self.vi_name = os.getenv("AZURE_VI_NAME")
         self.credential = DefaultAzureCredential()
 
     def get_access_token(self):
@@ -24,7 +26,6 @@ class VideoIndexerService:
         except Exception as e:
             logger.error(f"Failed to get Azure Token: {e}")
             raise
-
     def get_account_token(self, arm_access_token):
         """Exchanges ARM token for Video Indexer Account Token."""
         url = (
@@ -54,10 +55,7 @@ class VideoIndexerService:
          'extractor_args': {'youtube': {'player_client': ['android', 'web']}},
          'http_headers': {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-    }
-
-}
-        
+    }}    
         try:
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([url])
@@ -65,7 +63,6 @@ class VideoIndexerService:
             return output_path
         except Exception as e:
             raise Exception(f"YouTube Download Failed: {str(e)}")
-
     # --- UPDATED FUNCTION: Upload Local File ---
     def upload_video(self, video_path, video_name):
         """Uploads a LOCAL FILE to Azure Video Indexer."""
@@ -93,7 +90,7 @@ class VideoIndexerService:
             raise Exception(f"Azure Upload Failed: {response.text}")
             
         return response.json().get("id")
-
+    
     def wait_for_processing(self, video_id):
         """Polls status until complete."""
         logger.info(f"Waiting for video {video_id} to process...")
@@ -118,7 +115,7 @@ class VideoIndexerService:
             time.sleep(30)
 
     def extract_data(self, vi_json):
-        """Parses the JSON into our State format."""
+        """Parses the JSON into our State format."""     
         transcript_lines = []
         for v in vi_json.get("videos", []):
             for insight in v.get("insights", {}).get("transcript", []):

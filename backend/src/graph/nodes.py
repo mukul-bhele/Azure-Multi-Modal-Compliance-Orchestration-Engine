@@ -11,14 +11,12 @@ from langchain_core.messages import SystemMessage, HumanMessage
 
 # Import the State schema .
 from backend.src.graph.state import VideoAuditState, ComplianceIssue
-
 # Import the Service
 from backend.src.services.video_indexer import VideoIndexerService
 
 # Configure Logger
 logger = logging.getLogger("brand-guardian")
 logging.basicConfig(level=logging.INFO)
-
 # --- NODE 1: THE INDEXER ---
 def index_video_node(state: VideoAuditState) -> Dict[str, Any]:
     """
@@ -100,15 +98,15 @@ def audit_content_node(state: VideoAuditState) -> Dict[str, Any]:
         index_name=os.getenv("AZURE_SEARCH_INDEX_NAME"),
         embedding_function=embeddings.embed_query
     )
-    
+
     # RAG Retrieval
     ocr_text = state.get("ocr_text", [])
     query_text = f"{transcript} {' '.join(ocr_text)}"
     docs = vector_store.similarity_search(query_text, k=3)
-    
     retrieved_rules = "\n\n".join([doc.page_content for doc in docs])
     
     # --- UPDATED PROMPT WITH STRICT SCHEMA ---
+
     system_prompt = f"""
     You are a Senior Brand Compliance Auditor.
     
@@ -140,7 +138,6 @@ def audit_content_node(state: VideoAuditState) -> Dict[str, Any]:
     TRANSCRIPT: {transcript}
     ON-SCREEN TEXT (OCR): {ocr_text}
     """
-
     try:
         response = llm.invoke([
             SystemMessage(content=system_prompt),
@@ -152,15 +149,12 @@ def audit_content_node(state: VideoAuditState) -> Dict[str, Any]:
         if "```" in content:
             # Regex to find JSON inside code blocks
             content = re.search(r"```(?:json)?(.*?)```", content, re.DOTALL).group(1)
-            
         audit_data = json.loads(content.strip())
-        
         return {
             "compliance_results": audit_data.get("compliance_results", []),
             "final_status": audit_data.get("status", "FAIL"),
             "final_report": audit_data.get("final_report", "No report generated.")
         }
-
     except Exception as e:
         logger.error(f"System Error in Auditor Node: {str(e)}")
         # Log the raw response to see what went wrong
