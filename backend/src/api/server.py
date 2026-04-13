@@ -17,15 +17,11 @@ from dotenv import load_dotenv
 load_dotenv(override=True)  
 # Reads .env file and sets environment variables
 # override=True = .env values replace system environment variables
-# Example .env contents:
-#   AZURE_SEARCH_KEY=abc123
-#   APPLICATIONINSIGHTS_CONNECTION_STRING=InstrumentationKey=...
-
 
 # ========== STEP 2: INITIALIZE TELEMETRY ==========
 from backend.src.api.telemetry import setup_telemetry
-setup_telemetry()  
-# ☝️ "Activates the sensors" - starts tracking all API activity
+setup_telemetry() 
+# "Activates the sensors" - starts tracking all API activity
 # Must happen AFTER load_dotenv() but BEFORE creating FastAPI app
 
 
@@ -34,11 +30,9 @@ from backend.src.graph.workflow import app as compliance_graph
 # Imports your LangGraph workflow (Indexer → Auditor)
 # Renamed to 'compliance_graph' to avoid confusion with FastAPI's 'app'
 
-
 # ========== STEP 4: CONFIGURE LOGGING ==========
 logging.basicConfig(level=logging.INFO)  
 # Sets default log level (INFO = important events, not debug spam)
-
 logger = logging.getLogger("api-server")  
 # Creates named logger for this module
 
@@ -53,7 +47,6 @@ app = FastAPI(
 # FastAPI automatically creates:
 # - Interactive docs at http://localhost:8000/docs
 # - OpenAPI schema at http://localhost:8000/openapi.json
-
 
 # ========== STEP 6: DEFINE DATA MODELS (PYDANTIC) ==========
 
@@ -77,7 +70,6 @@ class AuditRequest(BaseModel):
     }
     """
     video_url: str  # Required string field
-
 
 # --- NESTED MODEL ---
 class ComplianceIssue(BaseModel):
@@ -128,7 +120,6 @@ class AuditResponse(BaseModel):
 # ↑ @app.post = Decorator that registers this function as a POST endpoint
 # ↑ "/audit" = URL path (http://localhost:8000/audit)
 # ↑ response_model = Tells FastAPI to validate response matches AuditResponse
-
 async def audit_video(request: AuditRequest):
     """
     Main API endpoint that triggers the compliance audit workflow.
@@ -153,7 +144,6 @@ async def audit_video(request: AuditRequest):
     # ========== GENERATE SESSION ID ==========
     session_id = str(uuid.uuid4())  
     # Creates unique ID like: "ce6c43bb-c71a-4f16-a377-8b493502fee2"
-    
     video_id_short = f"vid_{session_id[:8]}"  
     # Takes first 8 characters: "vid_ce6c43bb"
     # Easier to reference in logs/UI than full UUID
@@ -161,7 +151,6 @@ async def audit_video(request: AuditRequest):
     # ========== LOG INCOMING REQUEST ==========
     logger.info(f"Received Audit Request: {request.video_url} (Session: {session_id})")
     # Example output: "Received Audit Request: https://youtu.be/abc (Session: ce6c43bb...)"
-
     # ========== PREPARE GRAPH INPUT ==========
     initial_inputs = {
         "video_url": request.video_url,  # From the API request
@@ -169,7 +158,7 @@ async def audit_video(request: AuditRequest):
         "compliance_results": [],        # Will be populated by Auditor
         "errors": []                     # Tracks any processing errors
     }
-
+    
     try:
         # ========== INVOKE LANGGRAPH WORKFLOW ==========
         # This is the SAME logic from main.py - just wrapped in an API
@@ -177,8 +166,7 @@ async def audit_video(request: AuditRequest):
         # ↑ Blocking call - waits for entire workflow to complete
         # ↑ Flow: START → Indexer → Auditor → END
         # ↑ Returns: Final state dictionary with all results
-        
-        # NOTE: In production, you'd use:
+        # Note: In production, you'd use:
         # await compliance_graph.ainvoke(initial_inputs)
         # ↑ Async version - doesn't block the server while processing
         
@@ -197,12 +185,10 @@ async def audit_video(request: AuditRequest):
             # Returns empty list [] if no violations
         )
         # FastAPI automatically converts this Pydantic object to JSON
-
     except Exception as e:
         # ========== ERROR HANDLING ==========
         logger.error(f"Audit Failed: {str(e)}")  
         # Log the error for debugging
-        
         raise HTTPException(
             status_code=500,  # 500 = Internal Server Error
             detail=f"Workflow Execution Failed: {str(e)}"
@@ -237,7 +223,6 @@ def health_check():
     """
     return {"status": "healthy", "service": "Brand Guardian AI"}
     # FastAPI automatically converts dict to JSON response
-
 
 # ========== STEP 9: RUN INSTRUCTIONS (IN COMMENTS) ==========
 '''
